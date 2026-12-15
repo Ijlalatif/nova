@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { api } from '../api/client';
-import type { MenuCategory, MenuItem, RestaurantSettings } from '../api/types';
+import { api, siteJson } from '../api/client';
+import type { MenuCategory, MenuItem, Restaurant, RestaurantSettings } from '../api/types';
 import { DishCard } from '../components/DishCard';
 import {
   BrandHeader,
@@ -22,6 +22,7 @@ import {
 } from '../lib/format';
 import { useCart } from '../store/cart';
 import { chooseMenuCategory } from '../store/menuFilter';
+import { chooseRestaurant } from '../store/restaurant';
 import { colors, shadow } from '../theme';
 
 export function HomeScreen() {
@@ -31,6 +32,7 @@ export function HomeScreen() {
   const [items, setItems] = useState<MenuItem[]>([]);
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [settings, setSettings] = useState(fallbackSettings);
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -66,6 +68,10 @@ export function HomeScreen() {
         [...nextCategories].sort((a, b) => a.sortOrder - b.sortOrder),
       );
       setSettings({ ...fallbackSettings, ...config.settings });
+      const places = await siteJson<{ restaurants?: Restaurant[] }>('/api/restaurants').catch(() => ({
+        restaurants: [] as Restaurant[],
+      }));
+      setRestaurants((places.restaurants ?? []).filter(place => place.isActive !== false));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load Savora');
     }
@@ -126,6 +132,28 @@ export function HomeScreen() {
         </View>
       </View>
       {error ? <EmptyState title="Menu unavailable" body={error} action="Retry" onAction={load} /> : null}
+      {restaurants.length > 0 ? (
+        <>
+          <SectionTitle title="Restaurants" />
+          <Text style={styles.placeHint}>Pick a restaurant, then order dine-in, takeaway, or delivery.</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.places}>
+            {restaurants.map(place => (
+              <Pressable
+                key={place.id}
+                style={[styles.place, shadow]}
+                onPress={() => {
+                  chooseRestaurant(place.id, place.name);
+                  navigation.navigate('Tabs', { screen: 'Menu' });
+                }}>
+                <Text style={styles.placeName}>{place.name}</Text>
+                <Text style={styles.placeMeta}>
+                  {[place.cuisine, place.city].filter(Boolean).join(' · ') || place.address}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
       <SectionTitle
         title="Featured dishes"
         action="View all"
@@ -282,6 +310,18 @@ const styles = StyleSheet.create({
   heroAccent: { color: colors.violet },
   heroBody: { marginTop: 12, color: colors.muted, fontSize: 16, lineHeight: 23 },
   heroActions: { marginTop: 18, flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  placeHint: { color: colors.muted, marginTop: -6, marginBottom: 10 },
+  places: { gap: 10, paddingBottom: 4 },
+  place: {
+    width: 220,
+    backgroundColor: colors.surface,
+    borderRadius: 18,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  placeName: { fontWeight: '800', fontSize: 16, color: colors.ink },
+  placeMeta: { marginTop: 4, color: colors.muted },
   heroBtn: { minWidth: 150 },
   modes: { marginTop: 16, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mode: {

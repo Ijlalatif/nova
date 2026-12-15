@@ -19,7 +19,7 @@ import { useAuth } from '../../store/auth';
 import { colors, shadow, statusColor } from '../../theme';
 import { PageHeader } from './PageHeader';
 
-const roles: UserRole[] = ['customer', 'waiter', 'kitchen', 'manager', 'admin', 'superadmin'];
+const roles: UserRole[] = ['customer', 'waiter', 'kitchen', 'cashier', 'manager', 'admin', 'superadmin'];
 
 export function AdminOrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -383,7 +383,7 @@ export function UsersScreen() {
   };
 
   const creatable = roles.filter(role =>
-    actor?.role === 'superadmin' ? true : role !== 'superadmin' && role !== 'admin',
+    actor?.role === 'superadmin' ? role !== 'superadmin' : role !== 'superadmin' && role !== 'admin',
   );
 
   return (
@@ -404,7 +404,7 @@ export function UsersScreen() {
             <Text style={styles.wallet}>${(person.walletBalance / 100).toFixed(2)}</Text>
           </View>
           <View style={styles.badges}>
-            {roles.map(role => (
+            {(creatable.includes(person.role) ? creatable : [person.role, ...creatable]).map(role => (
               <Pressable key={role} onPress={() => updateRole(person.id, role)}>
                 <Text style={[styles.badge, person.role === role && styles.badgeOn]}>{roleLabels[role]}</Text>
               </Pressable>

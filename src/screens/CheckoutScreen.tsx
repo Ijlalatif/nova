@@ -9,6 +9,7 @@ import { money } from '../lib/format';
 import { useAuth } from '../store/auth';
 import { useCart } from '../store/cart';
 import { rememberOrder } from '../store/lastOrder';
+import { selectedRestaurant } from '../store/restaurant';
 import { colors } from '../theme';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -106,7 +107,6 @@ export function CheckoutScreen({ navigation }: Props) {
     type === 'delivery'
       ? { id: 'cod', label: 'Cash on delivery' }
       : { id: 'cash', label: 'Pay with cash' },
-    ...(user ? [{ id: 'wallet' as const, label: `Wallet ${money(user.walletBalance ?? 0, symbol)}` }] : []),
   ];
 
   const place = async () => {
@@ -115,8 +115,8 @@ export function CheckoutScreen({ navigation }: Props) {
       setError('Your bag is empty');
       return;
     }
-    if (name.trim().length < 2 || !email.includes('@') || phone.trim().length < 7) {
-      setError('Add your name, email, and phone');
+    if (name.trim().length < 2 || !email.includes('@') || phone.trim().length < 10) {
+      setError('Add your name, email, and a Pakistani phone number like +92 300 1234567');
       return;
     }
     if (type === 'dine-in' && !tableNumber.trim()) {
@@ -177,6 +177,7 @@ export function CheckoutScreen({ navigation }: Props) {
           ...(deliveryAddress ? { deliveryAddress } : {}),
           ...(notes.trim() ? { notes: notes.trim() } : {}),
           ...(coupon.trim() ? { couponCode: coupon.trim() } : {}),
+          ...(selectedRestaurant().id ? { restaurantId: selectedRestaurant().id } : {}),
           paymentMethod: payment,
         }),
       });
@@ -224,7 +225,13 @@ export function CheckoutScreen({ navigation }: Props) {
       </View>
       <Field label="Name" value={name} onChangeText={setName} />
       <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-      <Field label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+      <Field
+        label="Phone"
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        placeholder="+92 300 1234567"
+      />
       {type === 'dine-in' ? (
         <Field label="Table number" value={tableNumber} onChangeText={setTableNumber} />
       ) : null}

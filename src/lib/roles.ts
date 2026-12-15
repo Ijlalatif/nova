@@ -6,6 +6,7 @@ const STAFF: UserRole[] = [
   'manager',
   'waiter',
   'kitchen',
+  'cashier',
 ];
 
 const MANAGER: UserRole[] = ['superadmin', 'admin', 'manager'];
@@ -16,6 +17,7 @@ export const roleLabels: Record<UserRole, string> = {
   manager: 'Manager',
   waiter: 'Waiter',
   kitchen: 'Kitchen',
+  cashier: 'Cashier',
   customer: 'Customer',
 };
 

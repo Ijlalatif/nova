@@ -19,6 +19,9 @@ import {
   SettingsScreen,
   UsersScreen,
 } from '../screens/work/DeskScreens';
+import { CashierScreen } from '../screens/work/CashierScreen';
+import { StaffPerformanceScreen } from '../screens/work/StaffPerformanceScreen';
+import { RestaurantsScreen } from '../screens/work/RestaurantsScreen';
 import { RolePortal } from './Portal';
 import { HomeScreen } from '../screens/HomeScreen';
 import { MenuScreen } from '../screens/MenuScreen';
@@ -158,24 +161,43 @@ function KitchenPortal() {
   );
 }
 
+function CashierPortal() {
+  return (
+    <RolePortal pages={[{ id: 'counter', label: 'Payments', element: <CashierScreen /> }]} />
+  );
+}
+
 function AdminPortal() {
   const { user } = useAuth();
-  const admin = user?.role === 'admin' || user?.role === 'superadmin';
-  return (
-    <RolePortal
-      pages={[
-        { id: 'overview', label: 'Overview', element: <OverviewScreen /> },
-        { id: 'orders', label: 'Orders', element: <AdminOrdersScreen /> },
-        ...(admin ? [{ id: 'users', label: 'Users', element: <UsersScreen /> }] : []),
-        { id: 'menu', label: 'Menu', element: <ManageMenuScreen /> },
-        { id: 'inventory', label: 'Inventory', element: <InventoryScreen /> },
-        { id: 'coupons', label: 'Coupons', element: <CouponsScreen /> },
-        { id: 'payments', label: 'Payments', element: <PaymentsScreen /> },
-        { id: 'reports', label: 'Reports', element: <ReportsScreen /> },
-        { id: 'settings', label: 'Settings', element: <SettingsScreen /> },
-      ]}
-    />
-  );
+  const role = user?.role;
+  if (role === 'superadmin') {
+    return (
+      <RolePortal
+        pages={[
+          { id: 'restaurants', label: 'Restaurants', element: <RestaurantsScreen /> },
+          { id: 'overview', label: 'Overview', element: <OverviewScreen /> },
+          { id: 'orders', label: 'Orders', element: <AdminOrdersScreen /> },
+          { id: 'users', label: 'User management', element: <UsersScreen /> },
+          { id: 'menu', label: 'Menu', element: <ManageMenuScreen /> },
+          { id: 'reports', label: 'Reports', element: <ReportsScreen /> },
+        ]}
+      />
+    );
+  }
+  const desk = [
+    { id: 'overview', label: 'Overview', element: <OverviewScreen /> },
+    { id: 'orders', label: 'Orders', element: <AdminOrdersScreen /> },
+    { id: 'staff', label: 'Staff', element: <StaffPerformanceScreen /> },
+    ...(role === 'admin' ? [{ id: 'users', label: 'Users', element: <UsersScreen /> }] : []),
+    { id: 'menu', label: 'Menu', element: <ManageMenuScreen /> },
+    { id: 'inventory', label: 'Inventory', element: <InventoryScreen /> },
+    { id: 'coupons', label: 'Coupons', element: <CouponsScreen /> },
+    { id: 'payments', label: 'Payments', element: <PaymentsScreen /> },
+    { id: 'counter', label: 'Counter', element: <CashierScreen /> },
+    { id: 'reports', label: 'Reports', element: <ReportsScreen /> },
+    { id: 'settings', label: 'Settings', element: <SettingsScreen /> },
+  ];
+  return <RolePortal pages={desk} />;
 }
 
 function RoleTabs() {
@@ -183,6 +205,9 @@ function RoleTabs() {
   const role = user?.role;
   if (role === 'kitchen') {
     return <KitchenPortal />;
+  }
+  if (role === 'cashier') {
+    return <CashierPortal />;
   }
   if (role === 'waiter') {
     return <WaiterPortal />;

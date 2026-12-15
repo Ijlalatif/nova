@@ -15,6 +15,7 @@ import { unitPrice } from '../lib/format';
 import { useAppNav } from '../navigation/types';
 import { useCart } from '../store/cart';
 import { takeMenuCategory } from '../store/menuFilter';
+import { selectedRestaurant } from '../store/restaurant';
 import { colors } from '../theme';
 
 export function MenuScreen() {
@@ -30,8 +31,10 @@ export function MenuScreen() {
   const load = useCallback(async () => {
     setError('');
     try {
+      const restaurant = selectedRestaurant();
+      const restaurantQuery = restaurant.id ? `&restaurantId=${restaurant.id}` : '';
       const data = await api<{ items: MenuItem[]; categories?: MenuCategory[] }>(
-        '/menu?categories=1',
+        `/menu?categories=1${restaurantQuery}`,
       );
       setItems(data.items ?? []);
       setCategories(
@@ -68,7 +71,14 @@ export function MenuScreen() {
         setRefreshing(true);
         load().finally(() => setRefreshing(false));
       }}>
-      <BrandHeader title="Menu" subtitle="The same dishes as savora on the web" />
+      <BrandHeader
+        title="Menu"
+        subtitle={
+          selectedRestaurant().name
+            ? selectedRestaurant().name
+            : 'The same dishes as Savora on the web'
+        }
+      />
       <TextInput
         value={search}
         onChangeText={setSearch}

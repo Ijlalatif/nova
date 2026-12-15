@@ -110,6 +110,12 @@ export function OrderDetailScreen({ route, navigation }: Props) {
             <Text style={styles.pay}>
               {labelize(order.paymentMethod)} · {labelize(order.paymentStatus)}
             </Text>
+            {order.paymentStatus === 'pending' &&
+            (order.paymentMethod === 'cash' || order.paymentMethod === 'cod') ? (
+              <Text style={styles.muted}>
+                Pay at the counter. The cashier confirms it once the cash is received.
+              </Text>
+            ) : null}
           </View>
           <Text style={styles.section}>Timeline</Text>
           {(order.timeline ?? []).map(event => (

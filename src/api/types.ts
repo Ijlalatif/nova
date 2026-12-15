@@ -4,6 +4,7 @@ export type UserRole =
   | 'manager'
   | 'waiter'
   | 'kitchen'
+  | 'cashier'
   | 'customer';
 
 export type OrderType = 'dine-in' | 'takeaway' | 'delivery';
@@ -28,6 +29,34 @@ export type SessionUser = {
   emailVerified: boolean;
   phone?: string;
   walletBalance?: number;
+  restaurantId?: string;
+  restaurantName?: string;
+};
+
+export type Restaurant = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  cuisine: string;
+  phone: string;
+  email: string;
+  address: string;
+  city: string;
+  image: string;
+  isActive: boolean;
+};
+
+export type StaffPerformance = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  phone?: string;
+  ordersHandled: number;
+  ordersCompleted: number;
+  activeOrders: number;
+  revenue: number;
 };
 
 export type Address = {
@@ -173,6 +202,7 @@ export type StaffUser = {
   phone?: string;
   role: UserRole;
   walletBalance: number;
+  restaurantId?: string;
 };
 
 export type Coupon = {

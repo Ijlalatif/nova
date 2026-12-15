@@ -50,3 +50,26 @@ export async function api<T>(
   }
   return body.data;
 }
+
+/** Website routes that return a plain JSON object, not the /api/v1 envelope. */
+export async function siteJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  const token = readToken();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  if (init.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  const response = await fetch(`${SITE_URL}${path}`, {...init, headers});
+  let body: (T & { error?: string }) | null = null;
+  try {
+    body = (await response.json()) as T & { error?: string };
+  } catch {
+    body = null;
+  }
+  if (!response.ok || !body) {
+    throw new ApiError(body?.error || `Request failed (${response.status})`, response.status);
+  }
+  return body;
+}
